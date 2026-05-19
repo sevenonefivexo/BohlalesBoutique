@@ -1,0 +1,124 @@
+const products = [
+  { id: 1, name: "Red Roses", price: 89, img: "https://source.unsplash.com/random/600x600/?redroses", desc: "Classic romantic bouquet of 12 fresh red roses." },
+  { id: 2, name: "Pink Tulips", price: 75, img: "https://source.unsplash.com/random/600x600/?tulips,pink", desc: "Elegant pink tulips that bring joy and freshness." },
+  { id: 3, name: "White Lilies", price: 95, img: "https://source.unsplash.com/random/600x600/?lilies,white", desc: "Pure and fragrant white lilies for special moments." },
+  { id: 4, name: "Sunflowers", price: 65, img: "https://source.unsplash.com/random/600x600/?sunflowers", desc: "Bright and cheerful sunflowers to brighten any day." },
+  { id: 5, name: "Pink Peonies", price: 110, img: "https://source.unsplash.com/random/600x600/?peonies,pink", desc: "Luxurious pink peonies - the queen of flowers." },
+  { id: 6, name: "Mixed Bouquet", price: 125, img: "https://source.unsplash.com/random/600x600/?flower,bouquet", desc: "Beautiful mixed seasonal flowers." }
+];
+
+let cart = [];
+let currentProduct = null;
+let currentQuantity = 1;
+
+// Render Products with Search
+function renderProducts(filteredProducts) {
+  const grid = document.getElementById('flower-grid');
+  grid.innerHTML = '';
+  
+  filteredProducts.forEach(product => {
+    const card = document.createElement('div');
+    card.className = 'flower-card';
+    card.innerHTML = `
+      <img src="${product.img}" alt="${product.name}">
+      <h3>${product.name}</h3>
+      <p>R$ ${product.price}</p>
+      <button class="add-btn" data-id="${product.id}">Add to Cart</button>
+    `;
+    card.addEventListener('click', (e) => {
+      if (!e.target.classList.contains('add-btn')) showProductModal(product);
+    });
+    grid.appendChild(card);
+  });
+}
+
+// Search Functionality
+document.getElementById('search-input').addEventListener('input', (e) => {
+  const searchTerm = e.target.value.toLowerCase();
+  const filtered = products.filter(p => 
+    p.name.toLowerCase().includes(searchTerm)
+  );
+  renderProducts(filtered);
+});
+
+// Modal Functions
+function showProductModal(product) {
+  currentProduct = product;
+  currentQuantity = 1;
+  
+  document.getElementById('modal-image').src = product.img;
+  document.getElementById('modal-name').textContent = product.name;
+  document.getElementById('modal-price').textContent = `R$ ${product.price}`;
+  document.getElementById('modal-desc').textContent = product.desc;
+  document.getElementById('quantity').textContent = currentQuantity;
+  
+  document.getElementById('product-modal').style.display = 'flex';
+}
+
+// Quantity Controls
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'qty-plus') {
+    currentQuantity++;
+    document.getElementById('quantity').textContent = currentQuantity;
+  }
+  if (e.target.id === 'qty-minus' && currentQuantity > 1) {
+    currentQuantity--;
+    document.getElementById('quantity').textContent = currentQuantity;
+  }
+});
+
+// Add to Cart from Modal
+document.getElementById('modal-add-btn').addEventListener('click', () => {
+  if (currentProduct) {
+    for (let i = 0; i < currentQuantity; i++) {
+      addToCart(currentProduct);
+    }
+    document.getElementById('product-modal').style.display = 'none';
+  }
+});
+
+function addToCart(product) {
+  const existing = cart.find(item => item.id === product.id);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({ ...product, quantity: 1 });
+  }
+  updateCartCount();
+  showNotification(`${product.name} added to cart!`);
+}
+
+function updateCartCount() {
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  document.getElementById('cart-count').textContent = count;
+}
+
+// Rest of the code (Cart, Theme, etc.) remains same as previous version
+// ... [I kept it short here - use the full script from my previous message and just replace the top part]
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderProducts(products);
+
+  // Close modal
+  document.querySelector('.close-btn').addEventListener('click', () => {
+    document.getElementById('product-modal').style.display = 'none';
+  });
+
+  // Cart sidebar logic (same as before)
+  const cartSidebar = document.getElementById('cart-sidebar');
+  document.getElementById('cart-btn').addEventListener('click', () => {
+    renderCart();
+    cartSidebar.style.right = '0';
+  });
+  document.getElementById('close-cart').addEventListener('click', () => {
+    cartSidebar.style.right = '-450px';
+  });
+});
+
+function showNotification(message) {
+  const notif = document.createElement('div');
+  notif.style.cssText = `position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#ff69b4; color:white; padding:12px 24px; border-radius:50px; z-index:2000;`;
+  notif.textContent = message;
+  document.body.appendChild(notif);
+  setTimeout(() => notif.remove(), 2500);
+}
